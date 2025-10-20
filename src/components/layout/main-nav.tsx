@@ -8,17 +8,14 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarContent,
-  SidebarFooter,
 } from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
   BrainCircuit,
   Pill,
   HeartPulse,
-  Settings,
   ShieldCheck,
 } from "lucide-react";
-import { Button } from "../ui/button";
 
 const navItems = [
   {
@@ -74,15 +71,6 @@ export function MainNav() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="group-data-[collapsible=icon]:hidden">
-        <div className="rounded-lg bg-secondary p-4 text-center text-sm">
-          <h3 className="font-semibold">Upgrade to Pro</h3>
-          <p className="mb-3 mt-1 text-xs text-muted-foreground">
-            Get unlimited analyses and priority support.
-          </p>
-          <Button size="sm" className="w-full">Upgrade</Button>
-        </div>
-      </SidebarFooter>
     </>
   );
 }
