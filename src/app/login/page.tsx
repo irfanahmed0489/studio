@@ -32,7 +32,7 @@ import { ShieldCheck } from 'lucide-react';
 
 const formSchema = z.object({
   email: z.string().email('Invalid email address.'),
-  password: z.string().min(6, 'Password must be at least 6 characters.'),
+  password: z.string().min(1, 'Password is required.'),
 });
 
 export default function LoginPage() {
@@ -60,10 +60,16 @@ export default function LoginPage() {
       router.push('/');
     } catch (error: any) {
       console.error('Login failed:', error);
+      let description = 'An unexpected error occurred.';
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+        description = 'Invalid credentials. Please check your email and password and try again.';
+      } else {
+        description = error.message;
+      }
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: error.message || 'An unexpected error occurred.',
+        description: description,
       });
     } finally {
         setIsLoading(false);
