@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import type { MedicineReminder } from "@/lib/types";
 import {
   Dialog,
   DialogContent,
@@ -14,26 +13,38 @@ import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { PlusCircle, Pill, Trash2, Bell, Edit } from "lucide-react";
 import { AddReminderForm } from "./add-reminder-form";
+import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
 
-const initialReminders: MedicineReminder[] = [
-    { id: 'rem1', name: 'Lisinopril', dosage: '10mg', schedule: 'Daily at 8:00 AM' },
-    { id: 'rem2', name: 'Metformin', dosage: '500mg', schedule: 'Twice daily with meals', notes: 'Monitor blood sugar' },
-];
+export type MedicineReminder = {
+    id: string;
+    name: string;
+    dosage: string;
+    schedule: string;
+    notes?: string;
+  };
 
 export function ReminderList() {
-    const [reminders, setReminders] = useState<MedicineReminder[]>(initialReminders);
+    const { user } = useUser();
+    const firestore = useFirestore();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+    const remindersCollection = useMemoFirebase(() => {
+        if (!user) return null;
+        return collection(firestore, 'users', user.uid, 'reminders');
+    }, [firestore, user]);
+
+    const { data: reminders, isLoading } = useCollection<MedicineReminder>(remindersCollection);
+
     const handleAddReminder = (newReminderData: Omit<MedicineReminder, 'id'>) => {
-        const newReminder: MedicineReminder = {
-            id: `rem${Date.now()}`,
-            ...newReminderData,
-        };
-        setReminders(prev => [...prev, newReminder]);
+        if (!remindersCollection) return;
+        addDocumentNonBlocking(remindersCollection, newReminderData);
     };
 
     const handleDeleteReminder = (id: string) => {
-        setReminders(prev => prev.filter(r => r.id !== id));
+        if (!user) return;
+        const reminderDoc = doc(firestore, 'users', user.uid, 'reminders', id);
+        deleteDocumentNonBlocking(reminderDoc);
     };
 
     return (
@@ -45,7 +56,7 @@ export function ReminderList() {
                 </div>
                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                     <DialogTrigger asChild>
-                        <Button>
+                        <Button disabled={!user}>
                             <PlusCircle />
                             Add Reminder
                         </Button>
@@ -65,7 +76,8 @@ export function ReminderList() {
                 </Dialog>
             </CardHeader>
             <CardContent>
-                {reminders.length > 0 ? (
+                {isLoading && <p>Loading reminders...</p>}
+                {!isLoading && reminders && reminders.length > 0 ? (
                     <div className="space-y-4">
                         {reminders.map(reminder => (
                             <div key={reminder.id} className="flex items-start gap-4 rounded-lg border p-4">
@@ -92,14 +104,16 @@ export function ReminderList() {
                         ))}
                     </div>
                 ) : (
-                    <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted p-12 text-center">
-                        <Pill className="mx-auto h-12 w-12 text-muted-foreground" />
-                        <h3 className="mt-4 text-lg font-semibold">No reminders yet</h3>
-                        <p className="mb-4 mt-2 text-sm text-muted-foreground">Add your first medicine reminder to get started.</p>
-                        <Button onClick={() => setIsDialogOpen(true)}>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add Reminder
-                        </Button>
-                    </div>
+                    !isLoading && (
+                        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted p-12 text-center">
+                            <Pill className="mx-auto h-12 w-12 text-muted-foreground" />
+                            <h3 className="mt-4 text-lg font-semibold">No reminders yet</h3>
+                            <p className="mb-4 mt-2 text-sm text-muted-foreground">Add your first medicine reminder to get started.</p>
+                            <Button onClick={() => setIsDialogOpen(true)} disabled={!user}>
+                                <PlusCircle className="mr-2 h-4 w-4" /> Add Reminder
+                            </Button>
+                        </div>
+                    )
                 )}
             </CardContent>
         </Card>

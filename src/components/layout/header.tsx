@@ -10,13 +10,26 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { User, Settings, LogOut } from "lucide-react";
+import { User, Settings, LogOut, Loader2 } from "lucide-react";
+import { useAuth, useUser } from "@/firebase";
+import { useEffect } from "react";
+import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+
 
 type HeaderProps = {
   title: string;
 };
 
 export function Header({ title }: HeaderProps) {
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+
+  useEffect(() => {
+    if (!user && !isUserLoading) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [user, isUserLoading, auth]);
+
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6">
       <div className="md:hidden">
@@ -27,8 +40,14 @@ export function Header({ title }: HeaderProps) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Avatar className="h-9 w-9 cursor-pointer">
-              <AvatarImage src="https://picsum.photos/seed/user-avatar/40/40" alt="User avatar" />
-              <AvatarFallback>U</AvatarFallback>
+              {isUserLoading ? (
+                <Loader2 className="animate-spin" />
+              ): (
+                <>
+                  <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/user-avatar/40/40"} alt="User avatar" />
+                  <AvatarFallback>{user?.email?.[0]?.toUpperCase() || 'U'}</AvatarFallback>
+                </>
+              )}
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
@@ -43,7 +62,7 @@ export function Header({ title }: HeaderProps) {
               Settings
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={() => auth.signOut()}>
               <LogOut />
               Log out
             </DropdownMenuItem>

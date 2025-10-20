@@ -11,6 +11,7 @@ export type MedicineReminder = {
   dosage: string;
   schedule: string;
   notes?: string;
+  taken?: boolean;
 };
 
 export type HealthMetric = {

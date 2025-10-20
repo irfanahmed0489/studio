@@ -1,11 +1,7 @@
-import type { HealthMetric, Medicine } from "@/lib/types";
+import type { HealthMetric } from "@/lib/types";
 
-export const dailyMedicines: Medicine[] = [
-  { id: "med1", name: "Lisinopril", dosage: "10mg", time: "8:00 AM" },
-  { id: "med2", name: "Metformin", dosage: "500mg", time: "8:00 AM" },
-  { id: "med3", name: "Atorvastatin", dosage: "20mg", time: "8:00 PM" },
-  { id: "med4", name: "Aspirin", dosage: "81mg", time: "8:00 PM" },
-];
+// This file now only contains static data for health metrics, 
+// as medicine reminders are managed in Firestore.
 
 export const healthMetrics: HealthMetric[] = [
   { date: "Mon", heartRate: 72, sleep: 7.5 },
