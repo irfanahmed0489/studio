@@ -4,6 +4,7 @@ import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar'
 import { MainNav } from '@/components/layout/main-nav';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
+import { ProtectedRoute } from '@/components/auth/protected-route';
 
 export const metadata: Metadata = {
   title: 'G-One Health Hub',
@@ -27,16 +28,18 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
-          <SidebarProvider>
-            <div className="flex min-h-screen w-full bg-background">
-              <Sidebar>
-                <MainNav />
-              </Sidebar>
-              <SidebarInset className="p-0">
-                {children}
-              </SidebarInset>
-            </div>
-          </SidebarProvider>
+          <ProtectedRoute>
+            <SidebarProvider>
+              <div className="flex min-h-screen w-full bg-background">
+                <Sidebar>
+                  <MainNav />
+                </Sidebar>
+                <SidebarInset className="p-0">
+                  {children}
+                </SidebarInset>
+              </div>
+            </SidebarProvider>
+          </ProtectedRoute>
         </FirebaseClientProvider>
         <Toaster />
       </body>

@@ -10,10 +10,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { User, Settings, LogOut, Loader2 } from "lucide-react";
+import { User, Settings, LogOut, Loader2, LogIn } from "lucide-react";
 import { useAuth, useUser } from "@/firebase";
-import { useEffect } from "react";
-import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+import { useRouter } from "next/navigation";
+import { Button } from "../ui/button";
 
 
 type HeaderProps = {
@@ -23,12 +23,12 @@ type HeaderProps = {
 export function Header({ title }: HeaderProps) {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
+  const router = useRouter();
 
-  useEffect(() => {
-    if (!user && !isUserLoading) {
-      initiateAnonymousSignIn(auth);
-    }
-  }, [user, isUserLoading, auth]);
+  const handleLogout = async () => {
+    await auth.signOut();
+    router.push('/login');
+  }
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6">
@@ -37,21 +37,20 @@ export function Header({ title }: HeaderProps) {
       </div>
       <h1 className="font-headline text-xl font-semibold">{title}</h1>
       <div className="ml-auto">
+      {isUserLoading ? (
+        <Loader2 className="animate-spin" />
+      ) : user ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Avatar className="h-9 w-9 cursor-pointer">
-              {isUserLoading ? (
-                <Loader2 className="animate-spin" />
-              ): (
                 <>
                   <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/user-avatar/40/40"} alt="User avatar" />
                   <AvatarFallback>{user?.email?.[0]?.toUpperCase() || 'U'}</AvatarFallback>
                 </>
-              )}
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuLabel>{user.isAnonymous ? "Anonymous User" : user.email}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
               <User />
@@ -62,12 +61,18 @@ export function Header({ title }: HeaderProps) {
               Settings
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => auth.signOut()}>
+            <DropdownMenuItem onClick={handleLogout}>
               <LogOut />
               Log out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      ) : (
+        <Button variant="outline" onClick={() => router.push('/login')}>
+            <LogIn className="mr-2 h-4 w-4" />
+            Login
+        </Button>
+      )}
       </div>
     </header>
   );
